@@ -112,7 +112,7 @@ int main(int argc, char* argv[]) {
 	app.add_option("--project-name,-n", project, "Name of the project")->transform([](const std::string& val) { return toFilename(val); })->required();
 
 	std::vector<std::string> inheritedSummaries;
-	app.add_option("--inherit-summary,-s", inheritedSummaries, "Summary files from other generations to include in this generation")->check(CLI::ExistingFile);
+	app.add_option("--inherit-summary,-s", inheritedSummaries, "Summary files from other generations to include in this generation")->check(CLI::ExistingFile)->allow_extra_args(false);
 
 	std::string fallbackCompiler = "";
 	bool fallbackIsMsvc = false;
