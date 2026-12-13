@@ -124,8 +124,8 @@ int main(int argc, char* argv[]) {
 	};
 	app.add_option_function<std::string>("--fallback-compiler,-C", fallbackOptFunc, "Fallback compiler to use for system include searching if the compiler in the database is not supported (if it isn't cl.exe, a GCC-like command line is assumed)");
 
-	std::string includePrefix = "";
-	app.add_option("--include-prefix,-p", includePrefix, "Optional prefix to use for header inclusion (useful for <libname>/<header>.h formulations); do not include trailing slash");
+	std::string baseDir = "";
+	app.add_option("--base-dir,-b", baseDir, "The base path that all generated #include statements should be relative to")->check(CLI::ExistingDirectory)->required();
 
 	bool quiet = false;
 	app.add_flag("--quiet,-q", quiet, "Suppress output");
@@ -171,7 +171,7 @@ int main(int argc, char* argv[]) {
 
 	//Parse source files
 	clock::time_point parseBegin = clock::now();
-	Parser parser(compDbPath, out.string());
+	Parser parser(compDbPath, baseDir);
 	parser.findSysIncludes(input[0], fallbackCompiler, fallbackIsMsvc);
 	if(!quiet && !sysincludeFailFlag.empty()) {
 		spinner->finish(jms::FinishedState::FAILURE, sysincludeFailFlag);
@@ -314,10 +314,13 @@ int main(int argc, char* argv[]) {
 
 	//Write reflection data to output header
 	//1. Type Origin Includes
+	std::set<std::string> typeIncludes;
 	for(const std::string& name : sortedTypes) {
 		const auto& json = parsed[name];
 		std::string origin = json["origin"].get<std::string>();
-		if(!includePrefix.empty()) origin = std::format("{}/{}", includePrefix, origin);
+		typeIncludes.insert(origin);
+	}
+	for(const std::string& origin : typeIncludes) {
 		header << "#include \"" << origin << "\" // IWYU pragma: export\n";
 	}
 	header << "\n";

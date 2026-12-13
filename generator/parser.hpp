@@ -15,7 +15,7 @@ namespace clang {
 
 class Parser {
   public:
-	Parser(const std::string& compDBDir, const std::string& outputDir);
+	Parser(const std::string& compDBDir, const std::string& baseDir);
 	~Parser();
 
 	std::optional<std::unordered_map<std::string, nlohmann::json>> parse(const std::vector<std::string>& input);

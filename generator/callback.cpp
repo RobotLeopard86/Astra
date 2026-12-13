@@ -198,7 +198,7 @@ void JsonBuilder::addClass(const CXXRecordDecl* c) {
 	nlohmann::json json;
 	json["kind"] = 0;
 	json["name"] = name;
-	json["origin"] = std::filesystem::path(fileName(c)).filename();
+	json["origin"] = std::filesystem::path(fileName(c)).generic_string();
 	json["is_template"] = false;
 
 	//Process template stuff
@@ -338,7 +338,7 @@ void JsonBuilder::addEnum(const EnumDecl* e) {
 	nlohmann::json json;
 	json["kind"] = 1;
 	json["name"] = name;
-	json["origin"] = std::filesystem::path(fileName(e)).filename();
+	json["origin"] = std::filesystem::path(fileName(e)).generic_string();
 	json["is_template"] = false;
 
 	//Generate namespace identifier
@@ -433,8 +433,7 @@ void JsonBuilder::addField(nlohmann::json* fields, const ValueDecl* v, bool inhe
 std::string JsonBuilder::fileName(const NamedDecl* decl) const {
 	llvm::StringRef llpath = srcMgr->getFilename(decl->getLocation());
 	std::filesystem::path path(llpath.begin(), llpath.end());
-	std::string rel = "../";
-	rel += std::filesystem::relative(path, context->outputDir).string();
+	std::string rel = std::filesystem::relative(path, context->baseDir).string();
 #ifdef _WIN32
 	std::replace(rel.begin(), rel.end(), '\\', '/');
 #endif

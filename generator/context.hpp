@@ -8,6 +8,6 @@
 #include "nlohmann/json.hpp"
 
 struct Context {
-	std::string outputDir;
+	std::string baseDir;
 	std::unordered_map<std::string, nlohmann::json> result;
 };

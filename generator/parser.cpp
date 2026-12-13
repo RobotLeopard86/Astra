@@ -21,9 +21,9 @@ namespace {
 	}
 }
 
-Parser::Parser(const std::string& compdbDir, const std::string& outputDir)
+Parser::Parser(const std::string& compdbDir, const std::string& baseDir)
   : compDB(loadCompdb(compdbDir)) {
-	ctx.outputDir = outputDir;
+	ctx.baseDir = baseDir;
 }
 
 std::optional<std::unordered_map<std::string, nlohmann::json>> Parser::parse(const std::vector<std::string>& inputFiles) {
